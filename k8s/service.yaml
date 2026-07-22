@@ -1,0 +1,18 @@
+# Service that exposes the Flask Deployment within the cluster.
+# Uses ClusterIP so it can be reached from other pods, or via `kubectl port-forward`.
+apiVersion: v1
+kind: Service
+metadata:
+  name: hello-flask
+  namespace: crashloop-demo
+  labels:
+    app: hello-flask
+spec:
+  type: ClusterIP
+  selector:
+    app: hello-flask
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 5000

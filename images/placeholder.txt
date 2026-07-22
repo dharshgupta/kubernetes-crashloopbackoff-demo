@@ -1,0 +1,9 @@
+This directory holds screenshots and diagrams referenced by the documentation.
+
+Suggested captures for a complete troubleshooting lab:
+  - crashloopbackoff-pods.png       -> output of `kubectl get pods` showing CrashLoopBackOff
+  - describe-pod.png                -> output of `kubectl describe pod` (Events section)
+  - pod-logs.png                    -> output of `kubectl logs` showing the TypeError
+  - fixed-pods.png                  -> output of `kubectl get pods` showing Running pods after the fix
+
+Replace this placeholder with real images as you work through the lab.

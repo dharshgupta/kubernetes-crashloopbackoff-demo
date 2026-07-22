@@ -1,0 +1,63 @@
+# ---------------------------------------------------------------------------
+# Deployment for the demo Flask application.
+#
+# INTENTIONAL BUG:
+#   The application (app.py) reads its listening port from the environment
+#   variable APP_PORT. This manifest deliberately sets APPLICATION_PORT instead
+#   of APP_PORT. As a result APP_PORT is undefined inside the container,
+#   int(None) raises a TypeError on startup, the container exits, and
+#   Kubernetes restarts it repeatedly -> CrashLoopBackOff.
+#
+# THE FIX:
+#   Rename the env var key below from APPLICATION_PORT to APP_PORT.
+#   See docs/root-cause-analysis.md for the full walkthrough.
+# ---------------------------------------------------------------------------
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hello-flask
+  namespace: crashloop-demo
+  labels:
+    app: hello-flask
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: hello-flask
+  template:
+    metadata:
+      labels:
+        app: hello-flask
+    spec:
+      containers:
+        - name: hello-flask
+          # Replace with your own image reference after building and pushing.
+          image: hello-flask:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5000
+          env:
+            # BUG: This key should be APP_PORT (what the app actually reads).
+            # Because it is APPLICATION_PORT, the app cannot find APP_PORT and
+            # crashes on startup.
+            - name: APPLICATION_PORT
+              value: "5000"
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 5000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 5000
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "250m"
+              memory: "128Mi"

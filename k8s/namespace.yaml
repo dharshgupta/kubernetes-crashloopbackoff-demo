@@ -1,0 +1,8 @@
+# Dedicated namespace to isolate the demo resources from the rest of the cluster.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: crashloop-demo
+  labels:
+    app.kubernetes.io/part-of: crashloopbackoff-demo
+    purpose: troubleshooting-lab
